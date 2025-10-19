@@ -4,6 +4,7 @@
   "main": "server.js",
   "author": "mukter",
   "private": true,
+  "prisma": {  "schema": "./prisma" },
   "scripts": {
     "dev": "ts-node-dev --respawn --transpile-only ./src/server.ts"
   },
@@ -17,10 +18,13 @@
     "typescript": "^5.9.3"
   },
   "dependencies": {
+    "@prisma/client": "^6.17.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
-    "http-status": "^2.1.0"
+    "http-status": "^2.1.0",
+    "prisma": "^6.17.1",
+    "tsx": "^4.20.6"
   }
 }

@@ -1,0 +1,79 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int      @id @default(autoincrement())
+  name      String?
+  email     String   @unique
+  password  String
+  role      UserRole @default(RIDER)
+  isBlocked Boolean  @default(false) @map("id_blocked")
+  updatedAt DateTime @updatedAt
+
+  adminProfile  AdminProfile?
+  riderProfile  RiderProfile?
+  driverProfile DriverProfile?
+
+  @@map("users")
+}
+
+model AdminProfile {
+  id     Int  @id @default(autoincrement())
+  user   User @relation(fields: [userId], references: [id])
+  userId Int  @unique @map("user_id")
+
+  @@map("admin_profile")
+}
+
+model RiderProfile {
+  id         Int  @id @default(autoincrement())
+  user       User @relation(fields: [userId], references: [id])
+  userId     Int  @unique @map("user_id")
+  totalRides Int  @default(0) @map("total_rides")
+
+  ride Ride[] @relation("RiderProfile")
+
+  @@map("rider_profiles")
+}
+
+model DriverProfile {
+  id            Int          @id @default(autoincrement())
+  user          User         @relation(fields: [userId], references: [id])
+  userId        Int          @unique @map("user_id")
+  rating        Float        @default(0)
+  totalRides    Int
+  totalEarnings Int
+  licenseNumber String       @unique @map("license_number")
+  checkProfile  CheckProfile @default(DRIVER) @map("check_profile")
+
+  ride Ride[] @relation("DriverProfile")
+
+  @@map("driver_profiles")
+}
+
+model Ride {
+  id       Int            @id @default(autoincrement())
+  rider    RiderProfile   @relation("RiderProfile", fields: [riderId], references: [id])
+  riderId  Int            @unique @map("rider_id")
+  driver   DriverProfile? @relation("DriverProfile", fields: [driverId], references: [id])
+  driverId Int            @unique @map("driver_id")
+
+  @@map("Ride")
+}
+
+enum CheckProfile {
+  RIDER
+  DRIVER
+}
+
+enum UserRole {
+  ADMIN
+  RIDER
+  DRIVER
+}
